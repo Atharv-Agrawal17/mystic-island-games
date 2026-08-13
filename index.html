@@ -1,104 +1,226 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0,
+      maximum-scale=1.0,user-scalable=no">
+
 <title>Mystic Island Games</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
 body{
     margin:0;
     overflow:hidden;
+    background:#17233b;
     font-family:Arial,sans-serif;
-    background:#071b2b;
+    touch-action:none;
 }
+
 canvas{
     display:block;
-    background:#53b957;
+    width:100vw;
+    height:100vh;
 }
-#ui{
+
+#hud{
     position:fixed;
-    top:12px;
-    left:12px;
+    top:10px;
+    left:10px;
     width:245px;
-    padding:16px;
-    border-radius:18px;
-    background:rgba(255,255,255,.94);
+    padding:13px;
+    border-radius:16px;
+    background:rgba(15,24,42,.92);
+    color:white;
+    z-index:10;
     box-shadow:0 5px 20px rgba(0,0,0,.35);
-    z-index:5;
 }
-#ui h2{margin:0 0 10px}
-.stat{margin:6px 0}
+
+#hud h2{
+    margin:0 0 8px;
+    color:#ffd45a;
+}
+
+.stat{
+    margin:5px 0;
+    font-size:14px;
+}
+
 .bar{
-    height:10px;
-    background:#ddd;
+    width:100%;
+    height:9px;
+    background:#333b4e;
     border-radius:10px;
     overflow:hidden;
+    margin:4px 0 8px;
 }
-.fill{height:100%;width:100%}
-#hpFill{background:#e74c3c}
-#xpFill{background:#8e44ad}
-#quest{
+
+#healthBar{
+    height:100%;
+    width:100%;
+    background:#e74c3c;
+}
+
+#xpBar{
+    height:100%;
+    width:0%;
+    background:#a96bea;
+}
+
+#questBox{
     position:fixed;
-    top:12px;
-    right:12px;
+    top:10px;
+    right:10px;
     width:250px;
-    padding:15px;
-    border-radius:18px;
-    background:rgba(255,255,255,.94);
-    box-shadow:0 5px 20px rgba(0,0,0,.35);
-    z-index:5;
+    padding:14px;
+    border-radius:16px;
+    background:rgba(15,24,42,.92);
+    color:white;
+    z-index:10;
 }
+
+#questBox h3{
+    margin:0 0 7px;
+    color:#ffd45a;
+}
+
 #message{
     position:fixed;
-    bottom:20px;
+    bottom:125px;
     left:50%;
     transform:translateX(-50%);
-    padding:13px 24px;
-    border-radius:20px;
-    background:rgba(0,0,0,.82);
-    color:white;
-    z-index:5;
+    min-width:280px;
+    max-width:90%;
+    padding:12px 18px;
     text-align:center;
-    min-width:300px;
-}
-#controls{
-    position:fixed;
-    bottom:15px;
-    left:15px;
-    padding:10px 14px;
-    border-radius:12px;
-    background:rgba(0,0,0,.65);
     color:white;
-    z-index:5;
-}
-#start{
-    position:fixed;
-    inset:0;
-    background:linear-gradient(#1b4965,#5fae6d);
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    background:rgba(10,15,25,.9);
+    border-radius:18px;
     z-index:20;
 }
-.panel{
-    background:white;
-    padding:35px;
-    border-radius:25px;
-    text-align:center;
-    max-width:500px;
-    box-shadow:0 10px 40px rgba(0,0,0,.35);
+
+#joystick{
+    position:fixed;
+    bottom:22px;
+    left:22px;
+    width:130px;
+    height:130px;
+    border-radius:50%;
+    background:rgba(255,255,255,.16);
+    border:2px solid rgba(255,255,255,.35);
+    z-index:20;
 }
-button{
-    border:0;
-    border-radius:12px;
-    padding:12px 20px;
+
+#stick{
+    position:absolute;
+    width:58px;
+    height:58px;
+    left:34px;
+    top:34px;
+    border-radius:50%;
+    background:rgba(255,255,255,.55);
+}
+
+#attack{
+    position:fixed;
+    bottom:35px;
+    right:30px;
+    width:105px;
+    height:105px;
+    border-radius:50%;
+    border:3px solid #ffd45a;
+    background:#b83d45;
+    color:white;
+    font-size:18px;
     font-weight:bold;
-    cursor:pointer;
-    margin-top:10px;
-    background:#f1c40f;
+    z-index:20;
+}
+
+#menu{
+    position:fixed;
+    bottom:15px;
+    right:150px;
+    z-index:20;
+    display:flex;
+    gap:7px;
+}
+
+.smallButton{
+    border:0;
+    padding:10px;
+    border-radius:10px;
+    background:#f2c94c;
+    font-weight:bold;
+}
+
+#startScreen{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:
+        radial-gradient(circle at 50% 20%,#70c9d6,#263a62 65%);
+}
+
+.startPanel{
+    width:min(500px,90%);
+    padding:30px;
+    text-align:center;
+    border-radius:25px;
+    background:#fff;
+    box-shadow:0 15px 50px rgba(0,0,0,.4);
+}
+
+.startPanel h1{
+    margin-top:0;
+    font-size:35px;
+}
+
+.startButton{
+    border:0;
+    padding:15px 30px;
+    border-radius:14px;
+    background:#f2c94c;
+    font-size:17px;
+    font-weight:bold;
+}
+
+#inventory{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:50;
+    background:rgba(0,0,0,.7);
+    justify-content:center;
+    align-items:center;
+}
+
+.inventoryPanel{
+    background:#18253b;
+    color:white;
+    padding:25px;
+    border-radius:20px;
+    width:min(420px,90%);
+}
+
+.inventoryPanel h2{
+    color:#ffd45a;
+}
+
+.close{
+    float:right;
+    background:#e74c3c;
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:7px 12px;
 }
 </style>
 </head>
@@ -107,48 +229,87 @@ button{
 
 <canvas id="game"></canvas>
 
-<div id="start">
-    <div class="panel">
-        <h1>🏝️ Mystic Island Games</h1>
+<div id="startScreen">
+    <div class="startPanel">
+        <h1>🏝️ Mystic Island</h1>
         <p>
-            Explore a mysterious island, meet characters,
-            complete quests, defeat creatures and become
-            the island champion!
+            Explore a mysterious island, meet its people,
+            complete challenges and become the Island Champion.
         </p>
-        <button onclick="startGame()">START ADVENTURE</button>
+        <p><b>Designed for iPad touch controls.</b></p>
+        <button class="startButton" onclick="startGame()">
+            START ADVENTURE
+        </button>
     </div>
 </div>
 
-<div id="ui">
-    <h2>🧭 Kai</h2>
+<div id="hud">
+    <h2>KAI</h2>
 
     <div class="stat">❤️ Health</div>
-    <div class="bar"><div id="hpFill" class="fill"></div></div>
+    <div class="bar">
+        <div id="healthBar"></div>
+    </div>
 
-    <div class="stat">✨ XP</div>
-    <div class="bar"><div id="xpFill" class="fill"></div></div>
+    <div class="stat">⭐ XP</div>
+    <div class="bar">
+        <div id="xpBar"></div>
+    </div>
 
-    <div class="stat">⭐ Level: <b id="level">1</b></div>
-    <div class="stat">⚔️ Attack: <b id="attack">12</b></div>
-    <div class="stat">🛡️ Defense: <b id="defense">5</b></div>
-    <div class="stat">⚡ Speed: <b id="speed">5</b></div>
+    <div class="stat">Level: <b id="level">1</b></div>
+    <div class="stat">⚔ Attack: <b id="attackStat">12</b></div>
+    <div class="stat">🛡 Defense: <b id="defenseStat">5</b></div>
+    <div class="stat">⚡ Speed: <b id="speedStat">5</b></div>
     <div class="stat">🪙 Coins: <b id="coins">50</b></div>
 </div>
 
-<div id="quest">
-    <h3>📜 Quest</h3>
+<div id="questBox">
+    <h3>📜 Current Quest</h3>
     <b id="questTitle">The Missing Crystal</b>
     <p id="questText">
-        Find the mysterious crystal somewhere on the island.
+        Talk to Mira in Harbor Village.
     </p>
 </div>
 
 <div id="message">
-    Explore the island!
+    Welcome to Mystic Island!
 </div>
 
-<div id="controls">
-    🎮 WASD / Arrow Keys = Move &nbsp; | &nbsp; SPACE = Attack
+<div id="menu">
+    <button class="smallButton" onclick="openInventory()">🎒 Bag</button>
+    <button class="smallButton" onclick="saveGame()">💾 Save</button>
+</div>
+
+<div id="joystick">
+    <div id="stick"></div>
+</div>
+
+<button id="attack">ATTACK</button>
+
+<div id="inventory">
+    <div class="inventoryPanel">
+        <button class="close" onclick="closeInventory()">X</button>
+        <h2>Inventory</h2>
+
+        <p>💎 Crystal Shard:
+            <b id="crystalCount">0</b>
+        </p>
+
+        <p>🧪 Healing Potion:
+            <b id="potionCount">2</b>
+        </p>
+
+        <p>🏆 Challenge Medals:
+            <b id="medalCount">0</b>
+        </p>
+
+        <hr>
+
+        <p>
+            Collect items throughout the island
+            to unlock new adventures.
+        </p>
+    </div>
 </div>
 
 <script>
@@ -156,154 +317,265 @@ button{
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
-canvas.width=window.innerWidth;
-canvas.height=window.innerHeight;
-
-window.addEventListener("resize",()=>{
+function resize(){
     canvas.width=window.innerWidth;
     canvas.height=window.innerHeight;
-});
+}
 
-let gameStarted=false;
+resize();
+window.addEventListener("resize",resize);
+
+let started=false;
 
 const world={
-    width:2400,
-    height:1600
+    width:3000,
+    height:2000
 };
 
 const player={
-    x:400,
-    y:800,
-    size:28,
+    x:430,
+    y:900,
+    radius:18,
+
     health:100,
     maxHealth:100,
+
     attack:12,
     defense:5,
     speed:5,
+
     level:1,
     xp:0,
     coins:50,
-    attacking:false
+
+    crystals:0,
+    potions:2,
+    medals:0,
+
+    attackCooldown:0
 };
+
+let questStage=0;
 
 const keys={};
 
+const npcs=[
+    {
+        x:500,
+        y:900,
+        name:"Mira",
+        type:"villager",
+        shirt:"#d85c70",
+        hair:"#4b2d20",
+        text:
+        "Kai! The ancient crystal has disappeared. " +
+        "The island needs your help."
+    },
+
+    {
+        x:900,
+        y:530,
+        name:"Arin",
+        type:"keeper",
+        shirt:"#4c8ed9",
+        hair:"#241d18",
+        text:
+        "The forest creatures have become aggressive. " +
+        "Something is disturbing the island."
+    },
+
+    {
+        x:1650,
+        y:1200,
+        name:"Ravi",
+        type:"sailor",
+        shirt:"#f0f0f0",
+        hair:"#2c211b",
+        text:
+        "The sea challenge is open! " +
+        "Only the fastest adventurers can win."
+    }
+];
+
+const enemies=[
+    {
+        x:1100,y:600,
+        hp:40,maxHp:40,
+        attack:7,
+        name:"Forest Scout",
+        color:"#7c4d36",
+        alive:true
+    },
+
+    {
+        x:1300,y:760,
+        hp:55,maxHp:55,
+        attack:9,
+        name:"Wild Guardian",
+        color:"#4c6b43",
+        alive:true
+    },
+
+    {
+        x:1750,y:600,
+        hp:75,maxHp:75,
+        attack:12,
+        name:"Mountain Warrior",
+        color:"#69566f",
+        alive:true
+    },
+
+    {
+        x:2050,y:1150,
+        hp:110,maxHp:110,
+        attack:15,
+        name:"Temple Guard",
+        color:"#a66b4b",
+        alive:true
+    }
+];
+
+const boss={
+    x:2450,
+    y:1450,
+    hp:300,
+    maxHp:300,
+    attack:20,
+    alive:true
+};
+
+const crystal={
+    x:2250,
+    y:1150,
+    collected:false
+};
+
+const miniGame={
+    active:false,
+    timer:0,
+    score:0,
+    target:0
+};
+
+function startGame(){
+
+    started=true;
+
+    document.getElementById("startScreen").style.display="none";
+
+    say("Welcome to Mystic Island, Kai!");
+
+    requestAnimationFrame(gameLoop);
+}
+
+function say(text){
+    document.getElementById("message").textContent=text;
+}
+
+function distance(x1,y1,x2,y2){
+    return Math.hypot(x1-x2,y1-y2);
+}
+
+/* =========================
+   KEYBOARD SUPPORT
+========================= */
+
 document.addEventListener("keydown",e=>{
+
     keys[e.key.toLowerCase()]=true;
 
-    if(e.code==="Space" && gameStarted){
+    if(e.code==="Space"){
         attack();
         e.preventDefault();
     }
+
 });
 
 document.addEventListener("keyup",e=>{
     keys[e.key.toLowerCase()]=false;
 });
 
-const locations=[
-    {x:400,y:800,name:"🏘️ Harbor Village",type:"village"},
-    {x:900,y:400,name:"🌲 Spirit Forest",type:"forest"},
-    {x:1500,y:1050,name:"🌊 Coral Coast",type:"beach"},
-    {x:1850,y:350,name:"🏔️ Thunder Mountain",type:"mountain"},
-    {x:2100,y:1100,name:"🏯 Ancient Temple",type:"temple"}
-];
+/* =========================
+   TOUCH JOYSTICK
+========================= */
 
-const npcs=[
-    {
-        x:470,y:800,
-        name:"Mira",
-        icon:"👩",
-        text:"Kai! The island crystal has disappeared! Can you find it?"
-    },
-    {
-        x:850,y:470,
-        name:"Forest Keeper",
-        icon:"🧙",
-        text:"Be careful! Strange creatures have appeared in the forest."
-    },
-    {
-        x:1450,y:1100,
-        name:"Sailor",
-        icon:"🧑‍✈️",
-        text:"The Coral Coast is hiding something beneath the waves."
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+let joystickActive=false;
+let joyX=0;
+let joyY=0;
+
+function moveJoystick(e){
+
+    const rect=joystick.getBoundingClientRect();
+
+    const centerX=rect.left+rect.width/2;
+    const centerY=rect.top+rect.height/2;
+
+    let x=e.clientX-centerX;
+    let y=e.clientY-centerY;
+
+    const max=45;
+
+    const length=Math.hypot(x,y);
+
+    if(length>max){
+        x=x/length*max;
+        y=y/length*max;
     }
-];
 
-const enemies=[
-    {
-        x:1100,y:500,
-        name:"Slime",
-        hp:35,
-        maxHp:35,
-        attack:6,
-        alive:true
-    },
-    {
-        x:1250,y:650,
-        name:"Forest Beast",
-        hp:50,
-        maxHp:50,
-        attack:9,
-        alive:true
-    },
-    {
-        x:1650,y:600,
-        name:"Mountain Wolf",
-        hp:70,
-        maxHp:70,
-        attack:12,
-        alive:true
-    },
-    {
-        x:1950,y:950,
-        name:"Temple Guardian",
-        hp:100,
-        maxHp:100,
-        attack:15,
-        alive:true
-    }
-];
+    stick.style.transform=
+        `translate(${x}px,${y}px)`;
 
-const crystal={
-    x:2050,
-    y:1050,
-    found:false
-};
-
-const boss={
-    x:2150,
-    y:1250,
-    hp:250,
-    maxHp:250,
-    alive:true
-};
-
-function startGame(){
-    gameStarted=true;
-    document.getElementById("start").style.display="none";
-    message("🌴 Welcome to Mystic Island!");
+    joyX=x/max;
+    joyY=y/max;
 }
 
-function message(text){
-    document.getElementById("message").textContent=text;
+joystick.addEventListener("pointerdown",e=>{
+    joystickActive=true;
+    joystick.setPointerCapture(e.pointerId);
+    moveJoystick(e);
+});
+
+joystick.addEventListener("pointermove",e=>{
+    if(joystickActive)moveJoystick(e);
+});
+
+joystick.addEventListener("pointerup",resetJoystick);
+joystick.addEventListener("pointercancel",resetJoystick);
+
+function resetJoystick(){
+
+    joystickActive=false;
+
+    joyX=0;
+    joyY=0;
+
+    stick.style.transform="translate(0,0)";
 }
 
-function distance(a,b,c,d){
-    return Math.hypot(a-c,b-d);
-}
+document.getElementById("attack")
+.addEventListener("pointerdown",e=>{
+    attack();
+    e.preventDefault();
+});
+
+/* =========================
+   GAME UPDATE
+========================= */
 
 function update(){
 
-    if(!gameStarted)return;
+    if(!started)return;
 
-    let dx=0;
-    let dy=0;
+    let dx=joyX;
+    let dy=joyY;
 
-    if(keys["w"]||keys["arrowup"])dy--;
-    if(keys["s"]||keys["arrowdown"])dy++;
-    if(keys["a"]||keys["arrowleft"])dx--;
-    if(keys["d"]||keys["arrowright"])dx++;
+    if(keys["w"]||keys["arrowup"])dy-=1;
+    if(keys["s"]||keys["arrowdown"])dy+=1;
+    if(keys["a"]||keys["arrowleft"])dx-=1;
+    if(keys["d"]||keys["arrowright"])dx+=1;
 
     if(dx!==0||dy!==0){
 
@@ -316,100 +588,60 @@ function update(){
         player.y+=dy*player.speed;
     }
 
-    player.x=Math.max(30,Math.min(world.width-30,player.x));
-    player.y=Math.max(30,Math.min(world.height-30,player.y));
+    player.x=Math.max(30,
+        Math.min(world.width-30,player.x));
+
+    player.y=Math.max(30,
+        Math.min(world.height-30,player.y));
+
+    if(player.attackCooldown>0)
+        player.attackCooldown--;
 
     interact();
 
-    enemies.forEach(enemy=>{
-        if(!enemy.alive)return;
-
-        const d=distance(
-            player.x,player.y,
-            enemy.x,enemy.y
-        );
-
-        if(d<55){
-
-            enemyAttack(enemy);
-
-            if(player.health<=0){
-                player.health=player.maxHealth;
-                player.x=400;
-                player.y=800;
-                player.coins=Math.max(0,player.coins-10);
-
-                message("💫 You were defeated! You returned to the village.");
-            }
-        }
-    });
+    updateEnemies();
 
     updateUI();
 }
 
-function enemyAttack(enemy){
-
-    if(Math.random()<0.025){
-
-        const damage=Math.max(
-            1,
-            enemy.attack-player.defense
-        );
-
-        player.health-=damage;
-
-        message(
-            `💥 ${enemy.name} attacked you for ${damage} damage!`
-        );
-    }
-}
-
-function attack(){
-
-    if(player.attacking)return;
-
-    player.attacking=true;
-
-    setTimeout(()=>{
-        player.attacking=false;
-    },200);
-
-    let hit=false;
+function updateEnemies(){
 
     enemies.forEach(enemy=>{
 
         if(!enemy.alive)return;
 
         const d=distance(
-            player.x,player.y,
-            enemy.x,enemy.y
+            player.x,
+            player.y,
+            enemy.x,
+            enemy.y
         );
 
-        if(d<90){
+        if(d<230 && d>55){
 
-            const damage=player.attack+
-                Math.floor(Math.random()*6);
+            const dx=(player.x-enemy.x)/d;
+            const dy=(player.y-enemy.y)/d;
 
-            enemy.hp-=damage;
+            enemy.x+=dx*.65;
+            enemy.y+=dy*.65;
+        }
 
-            hit=true;
+        if(d<55){
 
-            message(
-                `⚔️ You hit ${enemy.name} for ${damage}!`
-            );
+            if(Math.random()<.025){
 
-            if(enemy.hp<=0){
+                const damage=Math.max(
+                    1,
+                    enemy.attack-player.defense
+                );
 
-                enemy.alive=false;
+                player.health-=damage;
 
-                const reward=25+Math.floor(Math.random()*30);
-
-                player.coins+=reward;
-
-                gainXP(40);
-
-                message(
-                    `🏆 ${enemy.name} defeated! +${reward} coins +40 XP`
+                say(
+                    enemy.name+
+                    " hit you for "+
+                    damage+
+                    " damage!"
                 );
             }
         }
@@ -418,21 +650,139 @@ function attack(){
     if(boss.alive){
 
         const d=distance(
-            player.x,player.y,
-            boss.x,boss.y
+            player.x,
+            player.y,
+            boss.x,
+            boss.y
         );
 
-        if(d<110){
+        if(d<260 && d>100){
 
-            const damage=player.attack+
-                Math.floor(Math.random()*8);
+            const dx=(player.x-boss.x)/d;
+            const dy=(player.y-boss.y)/d;
 
-            boss.hp-=damage;
+            boss.x+=dx*.4;
+            boss.y+=dy*.4;
+        }
+
+        if(d<100 && Math.random()<.02){
+
+            const damage=Math.max(
+                1,
+                boss.attack-player.defense
+            );
+
+            player.health-=damage;
+
+            say(
+                "The Crystal Titan hit you for "+
+                damage+"!"
+            );
+        }
+    }
+
+    if(player.health<=0){
+
+        player.health=player.maxHealth;
+
+        player.x=430;
+        player.y=900;
+
+        player.coins=Math.max(
+            0,
+            player.coins-20
+        );
+
+        say(
+            "You were defeated! Mira brought you back to the village."
+        );
+    }
+}
+
+/* =========================
+   COMBAT
+========================= */
+
+function attack(){
+
+    if(!started)return;
+
+    if(player.attackCooldown>0)return;
+
+    player.attackCooldown=18;
+
+    let hit=false;
+
+    enemies.forEach(enemy=>{
+
+        if(!enemy.alive)return;
+
+        const d=distance(
+            player.x,
+            player.y,
+            enemy.x,
+            enemy.y
+        );
+
+        if(d<90){
 
             hit=true;
 
-            message(
-                `🔥 You hit the Crystal Titan for ${damage}!`
+            const damage=
+                player.attack+
+                Math.floor(Math.random()*7);
+
+            enemy.hp-=damage;
+
+            say(
+                "⚔ "+enemy.name+
+                " took "+damage+" damage!"
+            );
+
+            if(enemy.hp<=0){
+
+                enemy.alive=false;
+
+                const reward=
+                    20+
+                    Math.floor(Math.random()*30);
+
+                player.coins+=reward;
+
+                gainXP(40);
+
+                say(
+                    enemy.name+
+                    " defeated! +"+
+                    reward+
+                    " coins"
+                );
+            }
+        }
+    });
+
+    if(boss.alive){
+
+        const d=distance(
+            player.x,
+            player.y,
+            boss.x,
+            boss.y
+        );
+
+        if(d<115){
+
+            hit=true;
+
+            const damage=
+                player.attack+
+                Math.floor(Math.random()*10);
+
+            boss.hp-=damage;
+
+            say(
+                "🔥 Crystal Titan took "+
+                damage+" damage!"
             );
 
             if(boss.hp<=0){
@@ -441,22 +791,29 @@ function attack(){
 
                 player.coins+=500;
 
-                gainXP(250);
+                gainXP(300);
 
-                message(
-                    "👑 YOU DEFEATED THE CRYSTAL TITAN! THE ISLAND IS SAVED!"
+                questStage=5;
+
+                document.getElementById("questText")
+                .textContent=
+                "🏆 COMPLETE! You became the Island Champion!";
+
+                say(
+                    "👑 THE CRYSTAL TITAN IS DEFEATED! YOU ARE THE ISLAND CHAMPION!"
                 );
-
-                document.getElementById("questText").textContent=
-                    "🏆 QUEST COMPLETE! You are the Island Champion!";
             }
         }
     }
 
     if(!hit){
-        message("⚔️ Get closer to an enemy!");
+        say("Swing closer to an enemy!");
     }
 }
+
+/* =========================
+   XP
+========================= */
 
 function gainXP(amount){
 
@@ -473,307 +830,928 @@ function gainXP(amount){
 
         player.attack+=4;
         player.defense+=2;
-        player.speed+=0.3;
+        player.speed+=.25;
 
-        message(
-            `⭐ LEVEL UP! You are now Level ${player.level}!`
+        say(
+            "⭐ LEVEL UP! You reached Level "+
+            player.level+"!"
         );
     }
 }
+
+/* =========================
+   QUESTS
+========================= */
 
 function interact(){
 
     npcs.forEach(npc=>{
 
-        if(distance(
-            player.x,player.y,
-            npc.x,npc.y
-        )<75){
+        const d=distance(
+            player.x,
+            player.y,
+            npc.x,
+            npc.y
+        );
 
-            message(
-                `${npc.icon} ${npc.name}: ${npc.text}`
+        if(d<75){
+
+            say(
+                npc.name+": "+npc.text
             );
+
+            if(npc.name==="Mira" &&
+               questStage===0){
+
+                questStage=1;
+
+                document.getElementById("questText")
+                .textContent=
+                "Find the Ancient Crystal in the Temple area.";
+
+                say(
+                    "Mira gave you a quest! Find the crystal."
+                );
+            }
         }
     });
 
-    if(!crystal.found &&
-       distance(
-           player.x,player.y,
-           crystal.x,crystal.y
-       )<70){
+    if(!crystal.collected){
 
-        crystal.found=true;
+        const d=distance(
+            player.x,
+            player.y,
+            crystal.x,
+            crystal.y
+        );
 
-        player.coins+=100;
+        if(d<75){
+
+            crystal.collected=true;
+
+            player.crystals++;
+
+            player.coins+=100;
+
+            gainXP(100);
+
+            questStage=2;
+
+            document.getElementById("questText")
+            .textContent=
+            "Return the crystal to Mira.";
+
+            say(
+                "💎 You found the Ancient Crystal!"
+            );
+        }
+    }
+
+    if(
+        crystal.collected &&
+        questStage===2 &&
+        distance(
+            player.x,
+            player.y,
+            500,
+            900
+        )<85
+    ){
+
+        questStage=3;
+
+        document.getElementById("questText")
+        .textContent=
+        "A powerful guardian awakened. Reach the Ancient Temple.";
+
+        player.coins+=150;
+
         gainXP(100);
 
-        document.getElementById("questText").textContent=
-            "Return to Mira in Harbor Village.";
-
-        message(
-            "💎 You found the Ancient Crystal! +100 coins +100 XP"
+        say(
+            "Mira: The crystal awakened something beneath the temple!"
         );
     }
 
-    if(crystal.found &&
-       distance(
-           player.x,player.y,
-           470,800
-       )<80){
+    /* MINI GAME AREA */
 
-        document.getElementById("questText").textContent=
-            "The crystal is safe... but something awakened at the temple!";
+    if(
+        distance(
+            player.x,
+            player.y,
+            1650,
+            1200
+        )<90 &&
+        !miniGame.active
+    ){
 
-        message(
-            "🏯 Mira: The crystal has awakened the Temple Guardian!"
-        );
+        startMiniGame();
     }
 }
 
-function updateUI(){
+/* =========================
+   MINI GAME
+========================= */
 
-    document.getElementById("level").textContent=
-        player.level;
+function startMiniGame(){
 
-    document.getElementById("attack").textContent=
-        player.attack;
+    miniGame.active=true;
 
-    document.getElementById("defense").textContent=
-        player.defense;
+    miniGame.timer=15;
 
-    document.getElementById("speed").textContent=
-        player.speed.toFixed(1);
+    miniGame.score=0;
 
-    document.getElementById("coins").textContent=
-        player.coins;
+    miniGame.target=
+        5+
+        Math.floor(player.level/2);
 
-    document.getElementById("hpFill").style.width=
-        Math.max(0,player.health/player.maxHealth*100)+"%";
+    say(
+        "🏆 CHALLENGE! Press ATTACK when the target appears!"
+    );
 
-    document.getElementById("xpFill").style.width=
-        player.xp+"%";
+    const interval=setInterval(()=>{
+
+        if(!miniGame.active){
+
+            clearInterval(interval);
+            return;
+        }
+
+        miniGame.timer--;
+
+        if(miniGame.timer<=0){
+
+            miniGame.active=false;
+
+            if(
+                miniGame.score>=
+                miniGame.target
+            ){
+
+                player.medals++;
+
+                player.coins+=100;
+
+                gainXP(100);
+
+                say(
+                    "🏅 Challenge complete! You earned a medal!"
+                );
+
+            }else{
+
+                say(
+                    "Challenge failed. Try again!"
+                );
+            }
+        }
+
+    },1000);
+
 }
+
+/* =========================
+   INVENTORY
+========================= */
+
+function openInventory(){
+
+    document.getElementById("inventory")
+    .style.display="flex";
+
+    document.getElementById("crystalCount")
+    .textContent=player.crystals;
+
+    document.getElementById("potionCount")
+    .textContent=player.potions;
+
+    document.getElementById("medalCount")
+    .textContent=player.medals;
+}
+
+function closeInventory(){
+
+    document.getElementById("inventory")
+    .style.display="none";
+}
+
+/* =========================
+   SAVE SYSTEM
+========================= */
+
+function saveGame(){
+
+    const data={
+        x:player.x,
+        y:player.y,
+        health:player.health,
+        maxHealth:player.maxHealth,
+        attack:player.attack,
+        defense:player.defense,
+        speed:player.speed,
+        level:player.level,
+        xp:player.xp,
+        coins:player.coins,
+        crystals:player.crystals,
+        potions:player.potions,
+        medals:player.medals,
+        questStage,
+        crystal:crystal.collected
+    };
+
+    localStorage.setItem(
+        "mysticIslandSave",
+        JSON.stringify(data)
+    );
+
+    say("💾 Game saved!");
+}
+
+function loadGame(){
+
+    const saved=
+        localStorage.getItem(
+            "mysticIslandSave"
+        );
+
+    if(!saved)return;
+
+    const data=JSON.parse(saved);
+
+    Object.assign(player,{
+        x:data.x,
+        y:data.y,
+        health:data.health,
+        maxHealth:data.maxHealth,
+        attack:data.attack,
+        defense:data.defense,
+        speed:data.speed,
+        level:data.level,
+        xp:data.xp,
+        coins:data.coins,
+        crystals:data.crystals,
+        potions:data.potions,
+        medals:data.medals
+    });
+
+    questStage=data.questStage;
+
+    crystal.collected=data.crystal;
+}
+
+loadGame();
+
+/* =========================
+   CAMERA
+========================= */
 
 function camera(){
 
-    let camX=player.x-canvas.width/2;
-    let camY=player.y-canvas.height/2;
+    let x=
+        player.x-
+        canvas.width/2;
 
-    camX=Math.max(
+    let y=
+        player.y-
+        canvas.height/2;
+
+    x=Math.max(
         0,
         Math.min(
             world.width-canvas.width,
-            camX
+            x
         )
     );
 
-    camY=Math.max(
+    y=Math.max(
         0,
         Math.min(
             world.height-canvas.height,
-            camY
+            y
         )
     );
 
-    return {x:camX,y:camY};
+    return{x,y};
 }
+
+/* =========================
+   DRAWING
+========================= */
 
 function draw(){
 
-    ctx.clearRect(
-        0,0,
-        canvas.width,
-        canvas.height
-    );
-
     const cam=camera();
 
-    // Grass
-    ctx.fillStyle="#58b957";
-
-    ctx.fillRect(
-        0,0,
+    ctx.clearRect(
+        0,
+        0,
         canvas.width,
         canvas.height
     );
 
-    // Decorative paths
-    ctx.strokeStyle="#d8bd78";
-    ctx.lineWidth=45;
+    /* GRASS */
+
+    ctx.fillStyle="#65b95d";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    /* WATER */
+
+    ctx.fillStyle="#3d9fd0";
+
+    ctx.fillRect(
+        -cam.x,
+        1500-cam.y,
+        world.width,
+        500
+    );
+
+    /* BEACH */
+
+    ctx.fillStyle="#e6cf91";
+
+    ctx.fillRect(
+        0-cam.x,
+        1370-cam.y,
+        world.width,
+        130
+    );
+
+    /* PATH */
+
+    ctx.strokeStyle="#d2b274";
+    ctx.lineWidth=60;
+    ctx.lineCap="round";
+
     ctx.beginPath();
 
     ctx.moveTo(
-        300-cam.x,
-        800-cam.y
+        400-cam.x,
+        900-cam.y
     );
 
     ctx.lineTo(
-        2100-cam.x,
-        1100-cam.y
+        1000-cam.x,
+        650-cam.y
+    );
+
+    ctx.lineTo(
+        1600-cam.x,
+        1150-cam.y
+    );
+
+    ctx.lineTo(
+        2250-cam.x,
+        1150-cam.y
     );
 
     ctx.stroke();
 
-    // Water
-    ctx.fillStyle="#45a9d8";
+    /* FOREST */
 
-    ctx.fillRect(
-        0-cam.x,
-        1300-cam.y,
-        world.width,
-        400
-    );
+    for(let i=0;i<55;i++){
 
-    // Locations
-    locations.forEach(loc=>{
+        const x=
+            650+
+            (i*97)%650;
 
-        const x=loc.x-cam.x;
-        const y=loc.y-cam.y;
+        const y=
+            170+
+            (i*137)%500;
 
-        ctx.font="65px Arial";
-        ctx.textAlign="center";
-
-        ctx.fillText(
-            loc.name.split(" ")[0],
-            x,
-            y
+        drawTree(
+            x-cam.x,
+            y-cam.y
         );
-
-        ctx.font="bold 18px Arial";
-
-        ctx.fillStyle="#17324d";
-
-        ctx.fillText(
-            loc.name.substring(
-                loc.name.indexOf(" ")+1
-            ),
-            x,
-            y+35
-        );
-
-        ctx.fillStyle="#58b957";
-    });
-
-    // Trees
-    for(let i=0;i<35;i++){
-
-        const x=(i*137%world.width)-cam.x;
-        const y=(i*83%700)-cam.y;
-
-        ctx.font="32px Arial";
-        ctx.fillText("🌳",x,y);
     }
 
-    // NPCs
+    /* MOUNTAINS */
+
+    drawMountain(
+        1850-cam.x,
+        350-cam.y
+    );
+
+    drawMountain(
+        2050-cam.x,
+        400-cam.y
+    );
+
+    /* BUILDINGS */
+
+    drawBuilding(
+        420-cam.x,
+        820-cam.y,
+        "#d85c70",
+        "HARBOR"
+    );
+
+    drawBuilding(
+        1500-cam.x,
+        1110-cam.y,
+        "#4d91c7",
+        "DOCKS"
+    );
+
+    drawBuilding(
+        2150-cam.x,
+        1050-cam.y,
+        "#9a6ac4",
+        "TEMPLE"
+    );
+
+    /* NPCs */
+
     npcs.forEach(npc=>{
 
-        ctx.font="36px Arial";
-
-        ctx.fillText(
-            npc.icon,
+        drawPerson(
             npc.x-cam.x,
-            npc.y-cam.y
+            npc.y-cam.y,
+            npc.shirt,
+            npc.hair
         );
 
-        ctx.font="13px Arial";
-        ctx.fillStyle="#17202a";
-
-        ctx.fillText(
+        drawLabel(
             npc.name,
             npc.x-cam.x,
-            npc.y-cam.y+25
+            npc.y-cam.y-40
         );
-
-        ctx.fillStyle="#58b957";
     });
 
-    // Crystal
-    if(!crystal.found){
+    /* CRYSTAL */
 
-        ctx.font="42px Arial";
+    if(!crystal.collected){
 
-        ctx.fillText(
-            "💎",
+        drawCrystal(
             crystal.x-cam.x,
             crystal.y-cam.y
         );
     }
 
-    // Enemies
+    /* ENEMIES */
+
     enemies.forEach(enemy=>{
 
         if(!enemy.alive)return;
 
-        ctx.font="38px Arial";
-
-        ctx.fillText(
-            "👾",
+        drawEnemy(
             enemy.x-cam.x,
-            enemy.y-cam.y
+            enemy.y-cam.y,
+            enemy.color
         );
 
         drawHealthBar(
             enemy.x-cam.x,
-            enemy.y-cam.y-35,
+            enemy.y-cam.y-40,
             enemy.hp,
             enemy.maxHp
         );
     });
 
-    // Boss
+    /* BOSS */
+
     if(boss.alive){
 
-        ctx.font="60px Arial";
-
-        ctx.fillText(
-            "👹",
+        drawBoss(
             boss.x-cam.x,
             boss.y-cam.y
         );
 
         drawHealthBar(
             boss.x-cam.x,
-            boss.y-cam.y-55,
+            boss.y-cam.y-70,
             boss.hp,
             boss.maxHp
         );
 
-        ctx.font="bold 16px Arial";
-        ctx.fillStyle="#fff";
-
-        ctx.fillText(
+        drawLabel(
             "CRYSTAL TITAN",
             boss.x-cam.x,
-            boss.y-cam.y+30
+            boss.y-cam.y-90
         );
     }
 
-    // Player
-    ctx.font="45px Arial";
+    /* PLAYER */
 
-    ctx.fillText(
-        "🧑‍🚀",
+    drawPerson(
         player.x-cam.x,
-        player.y-cam.y
+        player.y-cam.y,
+        "#2d78c8",
+        "#201817",
+        true
+    );
+}
+
+/* =========================
+   CHARACTER DRAWING
+========================= */
+
+function drawPerson(
+    x,
+    y,
+    shirt,
+    hair,
+    main=false
+){
+
+    ctx.save();
+
+    /* shadow */
+
+    ctx.fillStyle="rgba(0,0,0,.2)";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x,
+        y+27,
+        23,
+        8,
+        0,
+        0,
+        Math.PI*2
     );
 
-    if(player.attacking){
+    ctx.fill();
 
-        ctx.strokeStyle="#fff";
-        ctx.lineWidth=5;
+    /* legs */
+
+    ctx.strokeStyle="#252b38";
+    ctx.lineWidth=7;
+    ctx.lineCap="round";
+
+    ctx.beginPath();
+    ctx.moveTo(x-7,y+12);
+    ctx.lineTo(x-9,y+27);
+    ctx.moveTo(x+7,y+12);
+    ctx.lineTo(x+9,y+27);
+    ctx.stroke();
+
+    /* body */
+
+    ctx.fillStyle=shirt;
+
+    ctx.beginPath();
+
+    ctx.roundRect(
+        x-17,
+        y-4,
+        34,
+        30,
+        9
+    );
+
+    ctx.fill();
+
+    /* arms */
+
+    ctx.strokeStyle="#d99b72";
+    ctx.lineWidth=7;
+
+    ctx.beginPath();
+
+    ctx.moveTo(x-15,y+2);
+    ctx.lineTo(x-24,y+15);
+
+    ctx.moveTo(x+15,y+2);
+    ctx.lineTo(x+24,y+15);
+
+    ctx.stroke();
+
+    /* neck */
+
+    ctx.fillStyle="#d99b72";
+
+    ctx.fillRect(
+        x-5,
+        y-13,
+        10,
+        9
+    );
+
+    /* face */
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y-23,
+        17,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    /* hair */
+
+    ctx.fillStyle=hair;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y-28,
+        18,
+        Math.PI,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    /* eyes */
+
+    ctx.fillStyle="#202020";
+
+    ctx.beginPath();
+    ctx.arc(x-6,y-23,2,0,Math.PI*2);
+    ctx.arc(x+6,y-23,2,0,Math.PI*2);
+    ctx.fill();
+
+    /* main character badge */
+
+    if(main){
+
+        ctx.fillStyle="#ffd45a";
 
         ctx.beginPath();
 
         ctx.arc(
-            player.x-cam.x,
-            player.y-cam.y,
-            65,
+            x,
+            y+5,
+            5,
             0,
             Math.PI*2
         );
 
-        ctx.stroke();
+        ctx.fill();
     }
+
+    ctx.restore();
+}
+
+function drawEnemy(x,y,color){
+
+    ctx.save();
+
+    ctx.fillStyle="rgba(0,0,0,.25)";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x,
+        y+28,
+        28,
+        8,
+        0,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle=color;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y,
+        27,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle="#e9d2bb";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y-12,
+        15,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle="#222";
+
+    ctx.beginPath();
+
+    ctx.arc(x-5,y-13,2,0,Math.PI*2);
+    ctx.arc(x+5,y-13,2,0,Math.PI*2);
+
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawBoss(x,y){
+
+    ctx.save();
+
+    ctx.fillStyle="rgba(0,0,0,.3)";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x,
+        y+45,
+        55,
+        12,
+        0,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    /* cloak */
+
+    ctx.fillStyle="#44265f";
+
+    ctx.beginPath();
+
+    ctx.moveTo(x-50,y+35);
+    ctx.lineTo(x-30,y-20);
+    ctx.lineTo(x,y-45);
+    ctx.lineTo(x+30,y-20);
+    ctx.lineTo(x+50,y+35);
+    ctx.closePath();
+
+    ctx.fill();
+
+    /* face */
+
+    ctx.fillStyle="#d29a78";
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y-40,
+        25,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    /* horns */
+
+    ctx.fillStyle="#e4c15d";
+
+    ctx.beginPath();
+
+    ctx.moveTo(x-18,y-58);
+    ctx.lineTo(x-35,y-85);
+    ctx.lineTo(x-5,y-65);
+    ctx.fill();
+
+    ctx.beginPath();
+
+    ctx.moveTo(x+18,y-58);
+    ctx.lineTo(x+35,y-85);
+    ctx.lineTo(x+5,y-65);
+    ctx.fill();
+
+    ctx.fillStyle="#ef5555";
+
+    ctx.beginPath();
+
+    ctx.arc(x-9,y-42,4,0,Math.PI*2);
+    ctx.arc(x+9,y-42,4,0,Math.PI*2);
+
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawTree(x,y){
+
+    ctx.fillStyle="#6d482c";
+
+    ctx.fillRect(
+        x-7,
+        y,
+        14,
+        35
+    );
+
+    ctx.fillStyle="#28734c";
+
+    ctx.beginPath();
+
+    ctx.arc(x,y-5,25,0,Math.PI*2);
+    ctx.arc(x-20,y+8,20,0,Math.PI*2);
+    ctx.arc(x+20,y+8,20,0,Math.PI*2);
+
+    ctx.fill();
+}
+
+function drawMountain(x,y){
+
+    ctx.fillStyle="#68758d";
+
+    ctx.beginPath();
+
+    ctx.moveTo(x-130,y+150);
+    ctx.lineTo(x,y-80);
+    ctx.lineTo(x+140,y+150);
+    ctx.closePath();
+
+    ctx.fill();
+
+    ctx.fillStyle="#dce6ed";
+
+    ctx.beginPath();
+
+    ctx.moveTo(x,y-80);
+    ctx.lineTo(x-40,y-10);
+    ctx.lineTo(x+35,y-20);
+    ctx.closePath();
+
+    ctx.fill();
+}
+
+function drawBuilding(x,y,color,label){
+
+    ctx.fillStyle=color;
+
+    ctx.fillRect(
+        x-70,
+        y-50,
+        140,
+        100
+    );
+
+    ctx.fillStyle="#59382e";
+
+    ctx.beginPath();
+
+    ctx.moveTo(x-85,y-50);
+    ctx.lineTo(x,y-115);
+    ctx.lineTo(x+85,y-50);
+    ctx.closePath();
+
+    ctx.fill();
+
+    ctx.fillStyle="#fff";
+
+    ctx.font="bold 13px Arial";
+    ctx.textAlign="center";
+
+    ctx.fillText(
+        label,
+        x,
+        y+8
+    );
+}
+
+function drawCrystal(x,y){
+
+    ctx.save();
+
+    ctx.fillStyle="#61e6ff";
+
+    ctx.beginPath();
+
+    ctx.moveTo(x,y-32);
+    ctx.lineTo(x+22,y);
+    ctx.lineTo(x,y+35);
+    ctx.lineTo(x-22,y);
+    ctx.closePath();
+
+    ctx.fill();
+
+    ctx.strokeStyle="#d8ffff";
+    ctx.lineWidth=3;
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+function drawLabel(text,x,y){
+
+    ctx.fillStyle="rgba(0,0,0,.65)";
+
+    ctx.font="bold 13px Arial";
+    ctx.textAlign="center";
+
+    ctx.fillText(
+        text,
+        x,
+        y
+    );
 }
 
 function drawHealthBar(x,y,hp,max){
@@ -784,7 +1762,7 @@ function drawHealthBar(x,y,hp,max){
         x-35,
         y,
         70,
-        8
+        7
     );
 
     ctx.fillStyle="#e74c3c";
@@ -793,22 +1771,84 @@ function drawHealthBar(x,y,hp,max){
         x-35,
         y,
         70*Math.max(0,hp/max),
-        8
+        7
     );
 }
 
-function loop(){
+/* =========================
+   UI
+========================= */
+
+function updateUI(){
+
+    document.getElementById("level")
+    .textContent=player.level;
+
+    document.getElementById("attackStat")
+    .textContent=player.attack;
+
+    document.getElementById("defenseStat")
+    .textContent=player.defense;
+
+    document.getElementById("speedStat")
+    .textContent=player.speed.toFixed(1);
+
+    document.getElementById("coins")
+    .textContent=player.coins;
+
+    document.getElementById("healthBar")
+    .style.width=
+        Math.max(
+            0,
+            player.health/player.maxHealth*100
+        )+"%";
+
+    document.getElementById("xpBar")
+    .style.width=
+        player.xp+"%";
+
+    if(questStage===0){
+
+        document.getElementById("questText")
+        .textContent=
+        "Talk to Mira in Harbor Village.";
+    }
+
+    if(questStage===1){
+
+        document.getElementById("questText")
+        .textContent=
+        "Find the Ancient Crystal near the temple.";
+    }
+
+    if(questStage===2){
+
+        document.getElementById("questText")
+        .textContent=
+        "Return the crystal to Mira.";
+    }
+
+    if(questStage===3){
+
+        document.getElementById("questText")
+        .textContent=
+        "Travel to the Ancient Temple.";
+    }
+}
+
+/* =========================
+   LOOP
+========================= */
+
+function gameLoop(){
 
     update();
     draw();
 
-    requestAnimationFrame(loop);
+    requestAnimationFrame(gameLoop);
 }
-
-loop();
 
 </script>
 
 </body>
 </html>
-```
