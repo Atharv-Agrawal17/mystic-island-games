@@ -1,0 +1,814 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mystic Island Games</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    background:#071b2b;
+}
+canvas{
+    display:block;
+    background:#53b957;
+}
+#ui{
+    position:fixed;
+    top:12px;
+    left:12px;
+    width:245px;
+    padding:16px;
+    border-radius:18px;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 5px 20px rgba(0,0,0,.35);
+    z-index:5;
+}
+#ui h2{margin:0 0 10px}
+.stat{margin:6px 0}
+.bar{
+    height:10px;
+    background:#ddd;
+    border-radius:10px;
+    overflow:hidden;
+}
+.fill{height:100%;width:100%}
+#hpFill{background:#e74c3c}
+#xpFill{background:#8e44ad}
+#quest{
+    position:fixed;
+    top:12px;
+    right:12px;
+    width:250px;
+    padding:15px;
+    border-radius:18px;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 5px 20px rgba(0,0,0,.35);
+    z-index:5;
+}
+#message{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:13px 24px;
+    border-radius:20px;
+    background:rgba(0,0,0,.82);
+    color:white;
+    z-index:5;
+    text-align:center;
+    min-width:300px;
+}
+#controls{
+    position:fixed;
+    bottom:15px;
+    left:15px;
+    padding:10px 14px;
+    border-radius:12px;
+    background:rgba(0,0,0,.65);
+    color:white;
+    z-index:5;
+}
+#start{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(#1b4965,#5fae6d);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:20;
+}
+.panel{
+    background:white;
+    padding:35px;
+    border-radius:25px;
+    text-align:center;
+    max-width:500px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+}
+button{
+    border:0;
+    border-radius:12px;
+    padding:12px 20px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+    background:#f1c40f;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="start">
+    <div class="panel">
+        <h1>🏝️ Mystic Island Games</h1>
+        <p>
+            Explore a mysterious island, meet characters,
+            complete quests, defeat creatures and become
+            the island champion!
+        </p>
+        <button onclick="startGame()">START ADVENTURE</button>
+    </div>
+</div>
+
+<div id="ui">
+    <h2>🧭 Kai</h2>
+
+    <div class="stat">❤️ Health</div>
+    <div class="bar"><div id="hpFill" class="fill"></div></div>
+
+    <div class="stat">✨ XP</div>
+    <div class="bar"><div id="xpFill" class="fill"></div></div>
+
+    <div class="stat">⭐ Level: <b id="level">1</b></div>
+    <div class="stat">⚔️ Attack: <b id="attack">12</b></div>
+    <div class="stat">🛡️ Defense: <b id="defense">5</b></div>
+    <div class="stat">⚡ Speed: <b id="speed">5</b></div>
+    <div class="stat">🪙 Coins: <b id="coins">50</b></div>
+</div>
+
+<div id="quest">
+    <h3>📜 Quest</h3>
+    <b id="questTitle">The Missing Crystal</b>
+    <p id="questText">
+        Find the mysterious crystal somewhere on the island.
+    </p>
+</div>
+
+<div id="message">
+    Explore the island!
+</div>
+
+<div id="controls">
+    🎮 WASD / Arrow Keys = Move &nbsp; | &nbsp; SPACE = Attack
+</div>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+window.addEventListener("resize",()=>{
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+});
+
+let gameStarted=false;
+
+const world={
+    width:2400,
+    height:1600
+};
+
+const player={
+    x:400,
+    y:800,
+    size:28,
+    health:100,
+    maxHealth:100,
+    attack:12,
+    defense:5,
+    speed:5,
+    level:1,
+    xp:0,
+    coins:50,
+    attacking:false
+};
+
+const keys={};
+
+document.addEventListener("keydown",e=>{
+    keys[e.key.toLowerCase()]=true;
+
+    if(e.code==="Space" && gameStarted){
+        attack();
+        e.preventDefault();
+    }
+});
+
+document.addEventListener("keyup",e=>{
+    keys[e.key.toLowerCase()]=false;
+});
+
+const locations=[
+    {x:400,y:800,name:"🏘️ Harbor Village",type:"village"},
+    {x:900,y:400,name:"🌲 Spirit Forest",type:"forest"},
+    {x:1500,y:1050,name:"🌊 Coral Coast",type:"beach"},
+    {x:1850,y:350,name:"🏔️ Thunder Mountain",type:"mountain"},
+    {x:2100,y:1100,name:"🏯 Ancient Temple",type:"temple"}
+];
+
+const npcs=[
+    {
+        x:470,y:800,
+        name:"Mira",
+        icon:"👩",
+        text:"Kai! The island crystal has disappeared! Can you find it?"
+    },
+    {
+        x:850,y:470,
+        name:"Forest Keeper",
+        icon:"🧙",
+        text:"Be careful! Strange creatures have appeared in the forest."
+    },
+    {
+        x:1450,y:1100,
+        name:"Sailor",
+        icon:"🧑‍✈️",
+        text:"The Coral Coast is hiding something beneath the waves."
+    }
+];
+
+const enemies=[
+    {
+        x:1100,y:500,
+        name:"Slime",
+        hp:35,
+        maxHp:35,
+        attack:6,
+        alive:true
+    },
+    {
+        x:1250,y:650,
+        name:"Forest Beast",
+        hp:50,
+        maxHp:50,
+        attack:9,
+        alive:true
+    },
+    {
+        x:1650,y:600,
+        name:"Mountain Wolf",
+        hp:70,
+        maxHp:70,
+        attack:12,
+        alive:true
+    },
+    {
+        x:1950,y:950,
+        name:"Temple Guardian",
+        hp:100,
+        maxHp:100,
+        attack:15,
+        alive:true
+    }
+];
+
+const crystal={
+    x:2050,
+    y:1050,
+    found:false
+};
+
+const boss={
+    x:2150,
+    y:1250,
+    hp:250,
+    maxHp:250,
+    alive:true
+};
+
+function startGame(){
+    gameStarted=true;
+    document.getElementById("start").style.display="none";
+    message("🌴 Welcome to Mystic Island!");
+}
+
+function message(text){
+    document.getElementById("message").textContent=text;
+}
+
+function distance(a,b,c,d){
+    return Math.hypot(a-c,b-d);
+}
+
+function update(){
+
+    if(!gameStarted)return;
+
+    let dx=0;
+    let dy=0;
+
+    if(keys["w"]||keys["arrowup"])dy--;
+    if(keys["s"]||keys["arrowdown"])dy++;
+    if(keys["a"]||keys["arrowleft"])dx--;
+    if(keys["d"]||keys["arrowright"])dx++;
+
+    if(dx!==0||dy!==0){
+
+        const length=Math.hypot(dx,dy);
+
+        dx/=length;
+        dy/=length;
+
+        player.x+=dx*player.speed;
+        player.y+=dy*player.speed;
+    }
+
+    player.x=Math.max(30,Math.min(world.width-30,player.x));
+    player.y=Math.max(30,Math.min(world.height-30,player.y));
+
+    interact();
+
+    enemies.forEach(enemy=>{
+        if(!enemy.alive)return;
+
+        const d=distance(
+            player.x,player.y,
+            enemy.x,enemy.y
+        );
+
+        if(d<55){
+
+            enemyAttack(enemy);
+
+            if(player.health<=0){
+                player.health=player.maxHealth;
+                player.x=400;
+                player.y=800;
+                player.coins=Math.max(0,player.coins-10);
+
+                message("💫 You were defeated! You returned to the village.");
+            }
+        }
+    });
+
+    updateUI();
+}
+
+function enemyAttack(enemy){
+
+    if(Math.random()<0.025){
+
+        const damage=Math.max(
+            1,
+            enemy.attack-player.defense
+        );
+
+        player.health-=damage;
+
+        message(
+            `💥 ${enemy.name} attacked you for ${damage} damage!`
+        );
+    }
+}
+
+function attack(){
+
+    if(player.attacking)return;
+
+    player.attacking=true;
+
+    setTimeout(()=>{
+        player.attacking=false;
+    },200);
+
+    let hit=false;
+
+    enemies.forEach(enemy=>{
+
+        if(!enemy.alive)return;
+
+        const d=distance(
+            player.x,player.y,
+            enemy.x,enemy.y
+        );
+
+        if(d<90){
+
+            const damage=player.attack+
+                Math.floor(Math.random()*6);
+
+            enemy.hp-=damage;
+
+            hit=true;
+
+            message(
+                `⚔️ You hit ${enemy.name} for ${damage}!`
+            );
+
+            if(enemy.hp<=0){
+
+                enemy.alive=false;
+
+                const reward=25+Math.floor(Math.random()*30);
+
+                player.coins+=reward;
+
+                gainXP(40);
+
+                message(
+                    `🏆 ${enemy.name} defeated! +${reward} coins +40 XP`
+                );
+            }
+        }
+    });
+
+    if(boss.alive){
+
+        const d=distance(
+            player.x,player.y,
+            boss.x,boss.y
+        );
+
+        if(d<110){
+
+            const damage=player.attack+
+                Math.floor(Math.random()*8);
+
+            boss.hp-=damage;
+
+            hit=true;
+
+            message(
+                `🔥 You hit the Crystal Titan for ${damage}!`
+            );
+
+            if(boss.hp<=0){
+
+                boss.alive=false;
+
+                player.coins+=500;
+
+                gainXP(250);
+
+                message(
+                    "👑 YOU DEFEATED THE CRYSTAL TITAN! THE ISLAND IS SAVED!"
+                );
+
+                document.getElementById("questText").textContent=
+                    "🏆 QUEST COMPLETE! You are the Island Champion!";
+            }
+        }
+    }
+
+    if(!hit){
+        message("⚔️ Get closer to an enemy!");
+    }
+}
+
+function gainXP(amount){
+
+    player.xp+=amount;
+
+    while(player.xp>=100){
+
+        player.xp-=100;
+
+        player.level++;
+
+        player.maxHealth+=20;
+        player.health=player.maxHealth;
+
+        player.attack+=4;
+        player.defense+=2;
+        player.speed+=0.3;
+
+        message(
+            `⭐ LEVEL UP! You are now Level ${player.level}!`
+        );
+    }
+}
+
+function interact(){
+
+    npcs.forEach(npc=>{
+
+        if(distance(
+            player.x,player.y,
+            npc.x,npc.y
+        )<75){
+
+            message(
+                `${npc.icon} ${npc.name}: ${npc.text}`
+            );
+        }
+    });
+
+    if(!crystal.found &&
+       distance(
+           player.x,player.y,
+           crystal.x,crystal.y
+       )<70){
+
+        crystal.found=true;
+
+        player.coins+=100;
+        gainXP(100);
+
+        document.getElementById("questText").textContent=
+            "Return to Mira in Harbor Village.";
+
+        message(
+            "💎 You found the Ancient Crystal! +100 coins +100 XP"
+        );
+    }
+
+    if(crystal.found &&
+       distance(
+           player.x,player.y,
+           470,800
+       )<80){
+
+        document.getElementById("questText").textContent=
+            "The crystal is safe... but something awakened at the temple!";
+
+        message(
+            "🏯 Mira: The crystal has awakened the Temple Guardian!"
+        );
+    }
+}
+
+function updateUI(){
+
+    document.getElementById("level").textContent=
+        player.level;
+
+    document.getElementById("attack").textContent=
+        player.attack;
+
+    document.getElementById("defense").textContent=
+        player.defense;
+
+    document.getElementById("speed").textContent=
+        player.speed.toFixed(1);
+
+    document.getElementById("coins").textContent=
+        player.coins;
+
+    document.getElementById("hpFill").style.width=
+        Math.max(0,player.health/player.maxHealth*100)+"%";
+
+    document.getElementById("xpFill").style.width=
+        player.xp+"%";
+}
+
+function camera(){
+
+    let camX=player.x-canvas.width/2;
+    let camY=player.y-canvas.height/2;
+
+    camX=Math.max(
+        0,
+        Math.min(
+            world.width-canvas.width,
+            camX
+        )
+    );
+
+    camY=Math.max(
+        0,
+        Math.min(
+            world.height-canvas.height,
+            camY
+        )
+    );
+
+    return {x:camX,y:camY};
+}
+
+function draw(){
+
+    ctx.clearRect(
+        0,0,
+        canvas.width,
+        canvas.height
+    );
+
+    const cam=camera();
+
+    // Grass
+    ctx.fillStyle="#58b957";
+
+    ctx.fillRect(
+        0,0,
+        canvas.width,
+        canvas.height
+    );
+
+    // Decorative paths
+    ctx.strokeStyle="#d8bd78";
+    ctx.lineWidth=45;
+    ctx.beginPath();
+
+    ctx.moveTo(
+        300-cam.x,
+        800-cam.y
+    );
+
+    ctx.lineTo(
+        2100-cam.x,
+        1100-cam.y
+    );
+
+    ctx.stroke();
+
+    // Water
+    ctx.fillStyle="#45a9d8";
+
+    ctx.fillRect(
+        0-cam.x,
+        1300-cam.y,
+        world.width,
+        400
+    );
+
+    // Locations
+    locations.forEach(loc=>{
+
+        const x=loc.x-cam.x;
+        const y=loc.y-cam.y;
+
+        ctx.font="65px Arial";
+        ctx.textAlign="center";
+
+        ctx.fillText(
+            loc.name.split(" ")[0],
+            x,
+            y
+        );
+
+        ctx.font="bold 18px Arial";
+
+        ctx.fillStyle="#17324d";
+
+        ctx.fillText(
+            loc.name.substring(
+                loc.name.indexOf(" ")+1
+            ),
+            x,
+            y+35
+        );
+
+        ctx.fillStyle="#58b957";
+    });
+
+    // Trees
+    for(let i=0;i<35;i++){
+
+        const x=(i*137%world.width)-cam.x;
+        const y=(i*83%700)-cam.y;
+
+        ctx.font="32px Arial";
+        ctx.fillText("🌳",x,y);
+    }
+
+    // NPCs
+    npcs.forEach(npc=>{
+
+        ctx.font="36px Arial";
+
+        ctx.fillText(
+            npc.icon,
+            npc.x-cam.x,
+            npc.y-cam.y
+        );
+
+        ctx.font="13px Arial";
+        ctx.fillStyle="#17202a";
+
+        ctx.fillText(
+            npc.name,
+            npc.x-cam.x,
+            npc.y-cam.y+25
+        );
+
+        ctx.fillStyle="#58b957";
+    });
+
+    // Crystal
+    if(!crystal.found){
+
+        ctx.font="42px Arial";
+
+        ctx.fillText(
+            "💎",
+            crystal.x-cam.x,
+            crystal.y-cam.y
+        );
+    }
+
+    // Enemies
+    enemies.forEach(enemy=>{
+
+        if(!enemy.alive)return;
+
+        ctx.font="38px Arial";
+
+        ctx.fillText(
+            "👾",
+            enemy.x-cam.x,
+            enemy.y-cam.y
+        );
+
+        drawHealthBar(
+            enemy.x-cam.x,
+            enemy.y-cam.y-35,
+            enemy.hp,
+            enemy.maxHp
+        );
+    });
+
+    // Boss
+    if(boss.alive){
+
+        ctx.font="60px Arial";
+
+        ctx.fillText(
+            "👹",
+            boss.x-cam.x,
+            boss.y-cam.y
+        );
+
+        drawHealthBar(
+            boss.x-cam.x,
+            boss.y-cam.y-55,
+            boss.hp,
+            boss.maxHp
+        );
+
+        ctx.font="bold 16px Arial";
+        ctx.fillStyle="#fff";
+
+        ctx.fillText(
+            "CRYSTAL TITAN",
+            boss.x-cam.x,
+            boss.y-cam.y+30
+        );
+    }
+
+    // Player
+    ctx.font="45px Arial";
+
+    ctx.fillText(
+        "🧑‍🚀",
+        player.x-cam.x,
+        player.y-cam.y
+    );
+
+    if(player.attacking){
+
+        ctx.strokeStyle="#fff";
+        ctx.lineWidth=5;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            player.x-cam.x,
+            player.y-cam.y,
+            65,
+            0,
+            Math.PI*2
+        );
+
+        ctx.stroke();
+    }
+}
+
+function drawHealthBar(x,y,hp,max){
+
+    ctx.fillStyle="#222";
+
+    ctx.fillRect(
+        x-35,
+        y,
+        70,
+        8
+    );
+
+    ctx.fillStyle="#e74c3c";
+
+    ctx.fillRect(
+        x-35,
+        y,
+        70*Math.max(0,hp/max),
+        8
+    );
+}
+
+function loop(){
+
+    update();
+    draw();
+
+    requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
+```
